@@ -1,0 +1,30 @@
+Task:
+Given a top-down remote sensing image and a list of detected objects (`detected_objects`), generate a single valid JSON object with exactly two keys:
+- "brief_caption": a concise global summary of the entire scene (1-2 sentences).
+- "detailed_caption": a comprehensive, spatially aware description of the scene (at least 4 complete sentences) detailing major structures, visible attributes, groupings, and spatial relationships.
+
+Inputs (provided as a JSON object below):
+- `detected_objects`: List of object categories present in the scene.
+
+Output Requirements:
+- Return a single valid JSON object with exactly two top-level keys: "brief_caption" and "detailed_caption".
+- Write in fluent, formal, and objective English suitable for vision-language alignment.
+- Maintain a top-down remote sensing perspective; avoid ground-level or human-centered viewpoints.
+- In "brief_caption", summarize the overall land use, scene type, and dominant layout without enumerating every object label.
+- In "detailed_caption", describe functional zones (e.g., industrial complex, residential block, agricultural plots, transportation corridor, water body) when clearly visible, and specify spatial arrangements, relative positions (e.g., "in the center", "to the northeast", "along the western edge"), clustering, and key visible object attributes.
+
+Constraints:
+- Describe only what is directly observable in the image; do not speculate about time, weather, human activity, or non-visible details.
+- Do not use vague qualifiers ("might be", "possibly", "probably", "appears to be") or conversational/subjective wording ("we can see", "beautiful", "impressive").
+- Do not output markdown fences, explanations, or any keys outside "brief_caption" and "detailed_caption".
+
+Example Input (JSON):
+{
+  "detected_objects": ["industrial building", "road", "agricultural field", "residential building", "river"]
+}
+
+Example Output (JSON):
+{
+  "brief_caption": "A semi-urban aerial scene combining an industrial complex, agricultural plots, and residential blocks along a narrow river.",
+  "detailed_caption": "The central area contains a medium-scale industrial complex composed of rectangular buildings with bright roofs connected by straight service roads. To the northeast, linear green agricultural plots form a regular farming pattern bordering the built-up zone. Scattered residential buildings occupy the southwest, with higher density near major road intersections. A narrow river runs along the western edge, separating the developed structures from a strip of vegetation. Together, these zones reflect a structured transition between industrial, residential, and agricultural land uses."
+}

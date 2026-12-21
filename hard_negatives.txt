@@ -1,0 +1,58 @@
+Task:
+Given a top-down remote sensing image, a target region specified by normalized bounding-box coordinates (`box_xyxy`), its `object_class`, and a verified `ground_truth_region_description`, generate exactly 10 hard-negative descriptions for that region.
+
+A valid hard negative must stay linguistically close to the ground-truth description (minimal, realistic edits) while clearly contradicting at least one directly visible fact inside the target region.
+
+Inputs (provided as a JSON object below):
+- `box_xyxy`: [x1, y1, x2, y2], normalized to [0, 1] with origin at top-left (x right, y down).
+- `object_class`: Target object category for the region.
+- `ground_truth_region_description`: Verified positive noun phrase describing the target region.
+
+Perturbation Dimensions (alter 1-2 dimensions per negative; vary across the 10 outputs):
+1. Color or tone (e.g., white roof -> red roof; dark gray -> bright blue)
+2. Shape or structure (e.g., rectangular -> circular; L-shaped -> square)
+3. Size or scale (e.g., large -> small; wide -> narrow)
+4. Count or quantity, when applicable (e.g., two airplanes -> four airplanes; single -> multiple)
+5. Orientation or arrangement (e.g., aligned in a row -> scattered; horizontal -> diagonal)
+6. Spatial position within the region (e.g., near the center -> along the northern edge; upper left -> lower right)
+7. Immediate surrounding context within the region (e.g., beside a parking lot -> surrounded by dense forest)
+
+Output Requirements:
+- Return a single valid JSON object with exactly one top-level key: "negative_region_descriptions".
+- The value must be a JSON object with exactly 10 string keys "0" through "9".
+- Every value must:
+  - Be a concise, fluent, objective noun phrase (NOT a full sentence) starting with "A", "An", or "The".
+  - Match the top-down remote sensing perspective and style of `ground_truth_region_description`.
+  - Preserve `object_class` whenever possible so the model must rely on fine-grained attributes or spatial relations rather than coarse class cues.
+  - Clearly contradict what is visually observable in the image (do NOT generate paraphrases, synonyms, or descriptions that could still be true).
+  - Be mutually distinct (all 10 negatives must differ in meaning and wording, and none may duplicate `ground_truth_region_description`).
+
+Constraints:
+- Base every contradiction strictly on what is visible inside `box_xyxy`; do not reference objects outside the box.
+- Do not make impossible or absurd claims (keep each negative plausible for remote sensing imagery, just factually wrong for this region).
+- Do not include vague qualifiers ("might be", "possibly", "probably", "appears to be") or conversational/subjective wording.
+- Do not output markdown fences, explanations, or any keys outside "negative_region_descriptions".
+
+Example Input (JSON):
+{
+  "box_xyxy": [0.15, 0.25, 0.45, 0.55],
+  "coordinates": "Normalized to [0,1], origin at top left, x right, y down.",
+  "object_class": "warehouse",
+  "ground_truth_region_description": "A large rectangular warehouse with a white roof near the center of the region"
+}
+
+Example Output (JSON):
+{
+  "negative_region_descriptions": {
+    "0": "A small rectangular warehouse with a white roof near the center of the region",
+    "1": "A large circular warehouse with a white roof near the center of the region",
+    "2": "A large rectangular warehouse with a red roof near the center of the region",
+    "3": "A large rectangular warehouse with a white roof along the southern edge of the region",
+    "4": "A large rectangular warehouse with a white roof in the upper-left corner of the region",
+    "5": "A large L-shaped warehouse with a white roof near the center of the region",
+    "6": "A large rectangular warehouse with a dark gray roof near the center of the region",
+    "7": "A pair of small rectangular warehouses with white roofs near the center of the region",
+    "8": "A large rectangular warehouse with a white roof surrounded by dense forest",
+    "9": "A small circular warehouse with a metallic roof near the northern edge of the region"
+  }
+}

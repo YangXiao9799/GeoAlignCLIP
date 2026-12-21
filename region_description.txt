@@ -1,0 +1,30 @@
+Task:
+Given a top-down remote sensing image, a target rectangular region specified by normalized bounding-box coordinates (`box_xyxy`), and its primary `object_class`, generate a concise, visually grounded noun phrase describing the target object inside that region.
+
+Inputs (provided as a JSON object below):
+- `box_xyxy`: [x1, y1, x2, y2], normalized to [0, 1] with origin at top-left (x right, y down).
+- `object_class`: Target object category for the specified region.
+
+Output Requirements:
+- Return a single valid JSON object with exactly one top-level key: "region_description".
+- The value must be a concise, fluent, objective noun phrase (NOT a full sentence) starting with "A", "An", or "The".
+- Maintain a top-down remote sensing perspective and explicitly name `object_class`.
+- Ground the phrase in directly visible visual properties inside `box_xyxy` (e.g., size, shape, roof color, structure, count, orientation) and, when helpful, its spatial position within the region (e.g., "near the center of the region", "along the northern edge").
+
+Constraints:
+- Do not write a complete clause with a main verb (keep it as a noun phrase so it can serve directly as a region-level expression).
+- Do not mention content outside `box_xyxy`.
+- Do not include vague qualifiers ("might be", "probably", "appears to be"), subjective language, or non-visible details such as time, weather, or human activity.
+- Do not output markdown fences, explanations, or any keys outside "region_description".
+
+Example Input (JSON):
+{
+  "box_xyxy": [0.15, 0.25, 0.45, 0.55],
+  "coordinates": "Normalized to [0,1], origin at top left, x right, y down.",
+  "object_class": "warehouse"
+}
+
+Example Output (JSON):
+{
+  "region_description": "A large rectangular warehouse with a white roof near the center of the region"
+}

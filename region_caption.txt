@@ -1,0 +1,30 @@
+Task:
+Given a top-down remote sensing image, a list of detected objects (`detected_objects`), and a target rectangular region specified by normalized bounding-box coordinates (`box_xyxy`), generate a concise, objective caption describing only the visible contents inside that region.
+
+Inputs (provided as a JSON object below):
+- `detected_objects`: List of object categories detected in the scene.
+- `box_xyxy`: [x1, y1, x2, y2], normalized to [0, 1] with origin at top-left (x right, y down).
+
+Output Requirements:
+- Return a single valid JSON object with exactly one top-level key: "region_caption".
+- The value must be 1 to 2 grammatically complete sentences in formal, fluent, and objective English.
+- Maintain a top-down remote sensing perspective and describe only what is clearly visible inside `box_xyxy`.
+- Summarize the local layout, spatial arrangement (e.g., "aligned along the northern edge", "clustered near the center"), and functional land use if visually evident, rather than listing isolated object labels.
+
+Constraints:
+- Do not mention or describe objects outside `box_xyxy`.
+- Do not speculate or infer non-visible information (e.g., time, human activity, hidden structures).
+- Do not use vague qualifiers ("possibly", "probably", "might be", "appears to be") or conversational/subjective wording ("we can see", "beautiful", "it seems").
+- Do not output markdown fences, explanations, or any keys outside "region_caption".
+
+Example Input (JSON):
+{
+  "detected_objects": ["industrial building", "road", "vehicle"],
+  "box_xyxy": [0.20, 0.15, 0.65, 0.55],
+  "coordinates": "Normalized to [0,1], origin at top left, x right, y down."
+}
+
+Example Output (JSON):
+{
+  "region_caption": "The region contains a row of white-roofed industrial buildings arranged in a regular grid. Straight service roads run between the structures, forming an organized layout."
+}
